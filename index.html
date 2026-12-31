@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Rekha — Our 2027 Constellation ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050816;
+      --bg-mid: #0c1430;
+      --gold: #ffd97d;
+      --gold-soft: rgba(255, 217, 125, 0.35);
+      --rose: #ff8fa3;
+      --text-main: #f8f7ff;
+      --text-muted: #b8c0e0;
+      --glass-bg: rgba(13, 19, 43, 0.78);
+      --glass-border: rgba(255, 217, 125, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 25%, #16204a 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    /* Subtle nebula glow */
+    .nebula {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255, 143, 163, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 80% 65%, rgba(120, 145, 255, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(255, 217, 125, 0.08) 0%, transparent 45%);
+      z-index: 0;
+    }
+
+    canvas#skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(12, 18, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .pill strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .sound-btn {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .header-title {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .header-title h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      text-shadow: 0 2px 18px rgba(255, 217, 125, 0.25);
+    }
+
+    .header-title h1 span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .header-title p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive Star Layer */
+    .constellation-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .star-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+
+    .star-core {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 15%, var(--gold) 70%, transparent 100%);
+      box-shadow: 0 0 14px 4px rgba(255, 217, 125, 0.55);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      animation: pulseStar 2.6s ease-in-out infinite;
+    }
+
+    .star-node.visited .star-core {
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(circle, #ffffff 25%, #ffe699 65%, var(--rose) 100%);
+      box-shadow: 0 0 22px 7px rgba(255, 217, 125, 0.85), 0 0 38px 10px rgba(255, 143, 163, 0.35);
+      animation: none;
+    }
+
+    .star-node.next-hint .star-core::after {
+      content: '';
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 217, 125, 0.65);
+      animation: rippleRing 1.9s ease-out infinite;
+    }
+
+    .star-label {
+      position: absolute;
+      top: 44px;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(248, 247, 255, 0.85);
+      background: rgba(8, 12, 30, 0.65);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .star-node.visited .star-label {
+      color: var(--gold);
+      border-color: rgba(255, 217, 125, 0.35);
+    }
+
+    @keyframes pulseStar {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes rippleRing {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* Bottom Progress / Finale CTA */
+    .bottom-bar {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      pointer-events: none;
+    }
+
+    .progress-pill {
+      pointer-events: auto;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(12, 18, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .progress-pill strong {
+      color: var(--gold);
+    }
+
+    .finale-btn {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 217, 125, 0.6);
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9ebb 100%);
+      color: #141026;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 28px rgba(255, 217, 125, 0.4);
+      cursor: pointer;
+      animation: floatBtn 2.2s ease-in-out infinite;
+    }
+
+    .finale-btn.visible {
+      display: inline-flex;
+    }
+
+    @keyframes floatBtn {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Memory Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(4, 6, 18, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .memory-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform: translateY(28px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .modal-backdrop.open .memory-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 217, 125, 0.12);
+      border: 1px solid rgba(255, 217, 125, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .memory-card h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 27px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .memory-card p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #e2e6f7;
+      margin-bottom: 20px;
+    }
+
+    .card-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 217, 125, 0.4);
+      background: linear-gradient(135deg, rgba(255, 217, 125, 0.22), rgba(255, 143, 163, 0.18));
+      color: #fff6dc;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .card-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Grand Finale Letter Overlay */
+    .finale-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 6, 18, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .finale-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: rgba(12, 17, 38, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 217, 125, 0.42);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 217, 125, 0.15);
+      transform: scale(0.94);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-overlay.open .letter-card {
+      transform: scale(1);
+    }
+
+    .letter-card .year-tag {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .letter-card h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+
+    .letter-card h2 span {
+      color: var(--rose);
+    }
+
+    .letter-body {
+      font-size: 15px;
+      line-height: 1.72;
+      color: #e6eaf8;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .letter-body p + p {
+      margin-top: 12px;
+    }
+
+    .signature {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--gold);
+      text-align: right;
+      margin-bottom: 18px;
+    }
+
+    .finale-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .finale-actions button {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #ffd97d 0%, #ff9ebb 100%);
+      color: #141026;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+    }
+
+    /* Tap-anywhere fireworks hint */
+    .fireworks-hint {
+      position: fixed;
+      top: max(70px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(12, 18, 42, 0.78);
+      border: 1px solid rgba(255, 217, 125, 0.35);
+      font-size: 12px;
+      color: var(--gold);
+      display: none;
+      pointer-events: none;
+    }
+
+    .fireworks-hint.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="nebula"></div>
+  <canvas id="skyCanvas"></canvas>
+
+  <header class="top-hud">
+    <div class="hud-row">
+      <div class="pill" id="countdownPill">
+        <span>✨</span>
+        <span id="countdownText">Counting down to 2027…</span>
+      </div>
+      <button class="pill sound-btn" id="soundToggle" aria-label="Toggle sound">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">Sound On</span>
+      </button>
+    </div>
+
+    <div class="header-title">
+      <h1>For <span>Rekha</span></h1>
+      <p id="subtitleText">Tap each glowing star to connect our 2027 sky</p>
+    </div>
+  </header>
+
+  <main class="constellation-layer" id="constellationLayer"></main>
+
+  <div class="fireworks-hint" id="fireworksHint">
+    Tap anywhere on the sky for fireworks ✨
+  </div>
+
+  <footer class="bottom-bar">
+    <div class="progress-pill" id="progressPill">
+      Stars lit: <strong id="litCount">0</strong> / <span id="totalCount">7</span>
+    </div>
+    <button class="finale-btn" id="finaleBtn">
+      <span>🎆</span>
+      <span>Unlock Your 2027 Wish</span>
+    </button>
+  </footer>
+
+  <!-- Star Memory Modal -->
+  <div class="modal-backdrop" id="memoryModal" role="dialog" aria-modal="true">
+    <div class="memory-card">
+      <div class="card-badge" id="modalBadge">Star 1 of 7</div>
+      <h2 id="modalTitle">Title</h2>
+      <p id="modalBody">Message</p>
+      <button class="card-btn" id="closeModalBtn">Keep Connecting ✨</button>
+    </div>
+  </div>
+
+  <!-- Finale Love Letter Overlay -->
+  <div class="finale-overlay" id="finaleOverlay" role="dialog" aria-modal="true">
+    <div class="letter-card">
+      <div class="year-tag">✦ Happy New Year 2027 ✦</div>
+      <h2>To My Dearest <span>Rekha</span></h2>
+      <div class="letter-body">
+        <p>
+          As 2026 turns into 2027, every single star in this sky is a small reminder of how grateful I am to have you in my life.
+        </p>
+        <p>
+          Thank you for your warmth, your laughter, your patience, and the quiet magic you bring into my everyday world. You make ordinary days feel worth remembering.
+        </p>
+        <p>
+          In 2027, I wish you endless peace, bright mornings, dreams coming true, and a million more reasons to smile—with me right beside you cheering you on.
+        </p>
+      </div>
+      <div class="signature">Forever yours ❤️</div>
+      <div class="finale-actions">
+        <button class="btn-secondary" id="watchFireworksBtn">Watch Fireworks 🎆</button>
+        <button class="btn-primary" id="reopenStarsBtn">Revisit Stars ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CUSTOMIZE YOUR STARS HERE!
+       Each star has x, y (percentage of screen) forming a heart constellation.
+       ========================================================================= */
+    const STARS = [
+      {
+        label: "The Spark",
+        title: "Where It All Began",
+        body: "Looking back at 2026, my favorite part of the whole year wasn't a place or a date—it was every moment I got to spend with you, Rekha.",
+        x: 50, y: 34
+      },
+      {
+        label: "Your Smile",
+        title: "My Favorite View",
+        body: "No matter how heavy a day feels, one smile from you resets my entire mood. You have no idea how effortlessly you brighten my world.",
+        x: 30, y: 29
+      },
+      {
+        label: "Our Laughs",
+        title: "The Best Inside Jokes",
+        body: "I love the silly, unfiltered moments with you—the random laughs, the late-night talks, and the way we can turn nothing into everything.",
+        x: 18, y: 44
+      },
+      {
+        label: "Your Heart",
+        title: "Kindness & Warmth",
+        body: "You care so deeply and love so genuinely. Being loved by you is one of the rarest, luckiest things I have ever known.",
+        x: 32, y: 63
+      },
+      {
+        label: "Right Here",
+        title: "My Safe Place",
+        body: "With you, I never have to pretend. You're the person I want to tell every good news story to first—and the hand I want to hold through everything else.",
+        x: 50, y: 76
+      },
+      {
+        label: "Our Growth",
+        title: "Stronger Together",
+        body: "Thank you for growing with me, choosing me, and making 2026 a year I'll always hold close to my heart.",
+        x: 68, y: 63
+      },
+      {
+        label: "2027 & Us",
+        title: "Here's to Next Year",
+        body: "More adventures, more late-night drives, more laughter, and even more love. 2027 is going to be ours, Rekha.",
+        x: 82, y: 44
+      },
+      {
+        label: "Midnight Wish",
+        title: "One Last Star…",
+        body: "You lit up the entire sky—just like you light up my life. Ready for your 2027 wish?",
+        x: 70, y: 29
+      }
+    ];
+
+    // State
+    const visited = new Set();
+    const visitOrder = [];
+    let soundEnabled = true;
+    let audioCtx = null;
+    let fireworksMode = false;
+
+    // DOM Elements
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    const constellationLayer = document.getElementById('constellationLayer');
+    const litCountEl = document.getElementById('litCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const progressPill = document.getElementById('progressPill');
+    const finaleBtn = document.getElementById('finaleBtn');
+    const memoryModal = document.getElementById('memoryModal');
+    const modalBadge = document.getElementById('modalBadge');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const finaleOverlay = document.getElementById('finaleOverlay');
+    const watchFireworksBtn = document.getElementById('watchFireworksBtn');
+    const reopenStarsBtn = document.getElementById('reopenStarsBtn');
+    const fireworksHint = document.getElementById('fireworksHint');
+    const countdownText = document.getElementById('countdownText');
+    const soundToggle = document.getElementById('soundToggle');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    totalCountEl.textContent = STARS.length;
+
+    // Audio Synthesizer (zero external files needed)
+    function initAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChime(stepIndex) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      // Pentatonic frequencies for dreamy celestial notes
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+      const freq = notes[stepIndex % notes.length];
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.15);
+    }
+
+    function playFireworkPop() {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180 + Math.random() * 140, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.28);
+
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.32);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundLabel.textContent = soundEnabled ? 'Sound On' : 'Muted';
+      if (soundEnabled) initAudio();
+    });
+
+    // Live Countdown to 2027-01-01 00:00:00 local time
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(2027, 0, 1, 0, 0, 0);
+      const diff = target - now;
+
+      if (diff <= 0) {
+        countdownText.innerHTML = '<strong>Happy New Year 2027!</strong>';
+        return;
+      }
+
+      const hrs = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      countdownText.innerHTML = `2027 in <strong>${pad(hrs)}:${pad(mins)}:${pad(secs)}</strong>`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Canvas Setup & Background Stars + Fireworks
+    let width = 0;
+    let height = 0;
+    let bgStars = [];
+    let particles = [];
+    let shootingStars = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgStars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.6 + 0.3,
+        alpha: Math.random() * 0.7 + 0.2,
+        speed: Math.random() * 0.015 + 0.005,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnFirework(x, y) {
+      const palette = ['#ffd97d', '#ff8fa3', '#a8dadc', '#c77dff', '#ffffff', '#ffb703'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = Math.random() * 3.8 + 1.4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.012,
+          color,
+          size: Math.random() * 2.3 + 1.2
+        });
+      }
+      playFireworkPop();
+    }
+
+    // Build Interactive Star Nodes
+    const starElements = [];
+    STARS.forEach((star, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'star-node' + (idx === 0 ? ' next-hint' : '');
+      btn.style.left = `${star.x}%`;
+      btn.style.top = `${star.y}%`;
+      btn.setAttribute('aria-label', star.label);
+
+      btn.innerHTML = `
+        <span class="star-core"></span>
+        <span class="star-label">${star.label}</span>
+      `;
+
+      btn.addEventListener('click', () => openStar(idx));
+      constellationLayer.appendChild(btn);
+      starElements.push(btn);
+    });
+
+    function openStar(idx) {
+      initAudio();
+      const firstTime = !visited.has(idx);
+      if (firstTime) {
+        visited.add(idx);
+        visitOrder.push(idx);
+        starElements[idx].classList.add('visited');
+        starElements[idx].classList.remove('next-hint');
+        litCountEl.textContent = visited.size;
+
+        // Highlight next unvisited star subtly
+        const nextIdx = STARS.findIndex((_, i) => !visited.has(i));
+        starElements.forEach((el, i) => {
+          el.classList.toggle('next-hint', i === nextIdx);
+        });
+
+        // Small celebratory sparkle burst at the star
+        const sx = (STARS[idx].x / 100) * width;
+        const sy = (STARS[idx].y / 100) * height;
+        for (let i = 0; i < 16; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 2.2 + 0.6;
+          particles.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.024,
+            color: '#ffd97d',
+            size: 1.8
+          });
+        }
+      }
+
+      playChime(idx);
+
+      const star = STARS[idx];
+      modalBadge.textContent = `Star ${idx + 1} of ${STARS.length} • ${star.label}`;
+      modalTitle.textContent = star.title;
+      modalBody.textContent = star.body;
+
+      if (visited.size === STARS.length) {
+        closeModalBtn.textContent = 'Unlock Your 2027 Wish ✨';
+      } else {
+        closeModalBtn.textContent = 'Keep Connecting ✨';
+      }
+
+      memoryModal.classList.add('open');
+    }
+
+    function closeModal() {
+      memoryModal.classList.remove('open');
+      if (visited.size === STARS.length) {
+        progressPill.style.display = 'none';
+        finaleBtn.classList.add('visible');
+        if (!fireworksMode) {
+          triggerFinale();
+        }
+      }
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    memoryModal.addEventListener('click', (e) => {
+      if (e.target === memoryModal) closeModal();
+    });
+
+    function triggerFinale() {
+      fireworksMode = true;
+      finaleOverlay.classList.add('open');
+      fireworksHint.classList.remove('visible');
+
+      // Launch initial firework volley
+      setTimeout(() => spawnFirework(width * 0.28, height * 0.28), 100);
+      setTimeout(() => spawnFirework(width * 0.72, height * 0.24), 400);
+      setTimeout(() => spawnFirework(width * 0.5, height * 0.2), 750);
+    }
+
+    finaleBtn.addEventListener('click', triggerFinale);
+
+    watchFireworksBtn.addEventListener('click', () => {
+      finaleOverlay.classList.remove('open');
+      fireworksHint.classList.add('visible');
+      spawnFirework(width * 0.5, height * 0.3);
+    });
+
+    reopenStarsBtn.addEventListener('click', () => {
+      finaleOverlay.classList.remove('open');
+      fireworksHint.classList.remove('visible');
+    });
+
+    // Tap anywhere on sky during fireworks mode to launch fireworks
+    canvas.addEventListener('pointerdown', (e) => {
+      if (fireworksMode) {
+        initAudio();
+        spawnFirework(e.clientX, e.clientY);
+      }
+    });
+
+    // Animation Loop
+    let frame = 0;
+    function animate() {
+      frame++;
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Twinkling background stars
+      for (const s of bgStars) {
+        const twinkle = 0.5 + 0.5 * Math.sin(frame * s.speed + s.phase);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * (0.45 + 0.55 * twinkle)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Occasional shooting star
+      if (Math.random() < 0.008) {
+        shootingStars.push({
+          x: Math.random() * width * 0.8,
+          y: Math.random() * height * 0.35,
+          vx: 6 + Math.random() * 4,
+          vy: 2.5 + Math.random() * 2,
+          life: 1
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        ctx.strokeStyle = `rgba(255, 240, 200, ${st.life * 0.7})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 3.5, st.y - st.vy * 3.5);
+        ctx.stroke();
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.03;
+        if (st.life <= 0) shootingStars.splice(i, 1);
+      }
+
+      // 2. Constellation lines between visited stars (and full heart when complete)
+      if (visited.size >= 2) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const drawSegment = (aIdx, bIdx, glowAlpha) => {
+          const ax = (STARS[aIdx].x / 100) * width;
+          const ay = (STARS[aIdx].y / 100) * height;
+          const bx = (STARS[bIdx].x / 100) * width;
+          const by = (STARS[bIdx].y / 100) * height;
+
+          ctx.strokeStyle = `rgba(255, 217, 125, ${glowAlpha})`;
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = 'rgba(255, 217, 125, 0.75)';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        };
+
+        if (visited.size === STARS.length) {
+          // Connect the complete heart outline!
+          for (let i = 0; i < STARS.length; i++) {
+            drawSegment(i, (i + 1) % STARS.length, 0.85);
+          }
+        } else {
+          for (let i = 0; i < visitOrder.length - 1; i++) {
+            drawSegment(visitOrder[i], visitOrder[i + 1], 0.65);
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Auto fireworks when finale is active
+      if (fireworksMode && Math.random() < 0.035) {
+        spawnFirework(
+          width * (0.15 + Math.random() * 0.7),
+          height * (0.15 + Math.random() * 0.4)
+        );
+      }
+
+      // 4. Update & draw particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04; // gentle gravity
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
